@@ -7,6 +7,10 @@ name: Noetic on Ubuntu 24.04
 on:
   workflow_dispatch:
     inputs:
+      verify_only:
+        description: Keep verified debs as build artifacts without publishing a release.
+        type: boolean
+        default: false
       reuse_run_id:
         description: Run id whose Noetic and Gazebo prefixes to package. Empty compiles them.
         required: false
@@ -250,13 +254,58 @@ jobs:
           path: tree/dist/*.deb
           if-no-files-found: error
 
+  verify:
+    name: install-and-run-${{ matrix.arch }}
+    needs: package
+    if: >-
+      always() && !cancelled() &&
+      (needs.package.result == 'success' ||
+       (inputs.publish_run_id != '' && needs.package.result == 'skipped'))
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    container: ubuntu:24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: xgc2-ros-noetic-${{ matrix.arch }}
+          path: incoming
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.publish_run_id || github.run_id }}
+      - name: Verify package dependencies without the build environment
+        shell: bash
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          set -euo pipefail
+          deb=(incoming/*.deb)
+          test "${#deb[@]}" -eq 1
+          test "$(dpkg-deb -f "${deb[0]}" Architecture)" = "$(dpkg --print-architecture)"
+          dpkg-deb -f "${deb[0]}" Depends | tr ',' '\n' | grep -Eq '^[[:space:]]*python3-netifaces([[:space:]]|$)'
+          apt-get update
+          apt-get install -y --no-install-recommends "./${deb[0]}"
+          timeout -k 10s 90s bash .github/scripts/check-noetic-runtime.sh
+
   release:
     name: Publish both debs
-    needs: package
+    needs: [package, verify]
     # A skipped compile job stays in the needs chain. always() lets a successful
     # package still publish. publish_run_id publishes debs that already exist.
     if: >-
-      always() &&
+      always() && !cancelled() && !inputs.verify_only && needs.verify.result == 'success' &&
       (needs.package.result == 'success' ||
        (inputs.publish_run_id != '' && needs.package.result == 'skipped'))
     runs-on: ubuntu-24.04

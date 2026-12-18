@@ -8,6 +8,8 @@ On Ubuntu 20.04 the package for this role is `ros-noetic-desktop-full`. Ubuntu 2
 
 The “Noetic on Ubuntu 24.04” workflow in Actions is started by hand. On a clean Ubuntu 24.04 it builds Noetic and Gazebo Classic side by side, on both amd64 and arm64, packs the two into an `xgc2-ros-noetic` deb for each architecture, and publishes the debs to [Releases](https://github.com/XGC-Team/xgc2-ros/releases). Gazebo Classic is placed at `/opt/ros/noetic/opt/gazebo`, outside `/usr`. After `source /opt/ros/noetic/setup.bash`, that prefix supplies Gazebo.
 
+Both architectures install the resulting Debian package into a clean Noble container without recommended packages. The check starts a ROS master and exchanges a message. Select `verify_only` to keep the tested packages in Actions without publishing a release.
+
 Download the deb that matches this machine's architecture:
 
 ```bash
