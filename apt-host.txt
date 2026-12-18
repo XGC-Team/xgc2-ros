@@ -82,6 +82,8 @@ pyqt5-dev
 python3-defusedxml
 python3-future
 python3-gnupg
+# rosbag imports Cryptodome.Cipher and Cryptodome.Random for all bags.
+python3-pycryptodome
 python3-lxml
 python3-matplotlib
 python3-opencv
