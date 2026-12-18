@@ -65,7 +65,7 @@ stage = pathlib.Path(stage)
 deny = {
     "build-essential", "cmake", "git", "curl", "wget", "ca-certificates",
     "lsb-release", "pkg-config", "python3-dev", "python3-venv", "python3-pip",
-    "python3-setuptools", "python3-wheel", "python3-packaging", "python3-nose",
+    "python3-wheel", "python3-packaging", "python3-nose",
     "python3-pytest", "vcstool", "geographiclib-tools", "google-mock",
     "graphviz", "qt5-qmake", "qtbase5-dev", "pyqt5-dev", "sbcl",
 }
