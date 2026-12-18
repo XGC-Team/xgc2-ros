@@ -18,6 +18,7 @@ python3-empy
 python3-nose
 python3-pytest
 python3-numpy
+python3-netifaces
 python3-yaml
 python3-catkin-pkg
 python3-rospkg
